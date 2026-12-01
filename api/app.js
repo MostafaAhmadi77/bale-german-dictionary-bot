@@ -14,6 +14,9 @@
 // POST /api/app?action=leitner.add    { uid, entry, baseDays }
 // POST /api/app?action=leitner.review { uid, cardId, known }
 // POST /api/app?action=leitner.remove { uid, cardId }
+// POST /api/app?action=report { word, index, fa, de?, note? } → گزارش «معنی اشتباهه»
+// GET  /api/app?action=reports&token=...&status=new  → فهرست گزارش‌ها (پنل بازبینی)
+// POST /api/app?action=report.status { token, key, status: new|fixed|ignored }
 // تلفظ از endpoint موجود استفاده می‌کند: /api/tts?t=der+Hund&raw=1
 
 import { lookupGerman, lookupPersian, pluralText } from '../lib/dictionary.js';
@@ -28,11 +31,14 @@ import { applyReview } from '../lib/ai-check.js';
 import { generateLevelExamples } from '../lib/level-examples.js';
 import { getTatoebaExamples } from '../lib/tatoeba.js';
 import { kv } from '../lib/store.js';
+import { addReport, listReports, setReportStatus } from '../lib/reports.js';
+import { getAdminId } from '../lib/feedback.js';
+import { sendMessage } from '../lib/bale.js';
 
 function send(res, code, obj) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-review-token');
   res.status(code).json(obj);
 }
 
@@ -270,6 +276,46 @@ export default async function handler(req, res) {
         send(res, 200, { ok: true });
         return;
       }
+    }
+
+    if (action === 'report') {
+      const word = String(body.word || '').trim();
+      if (!word || word.length > 80) { send(res, 400, { ok: false, error: 'word required' }); return; }
+      const { item, isNew } = await addReport({
+        word, index: body.index, fa: body.fa, de: body.de, note: body.note,
+      });
+      if (isNew || body.note) {
+        const adminId = await getAdminId();
+        if (adminId) {
+          const lines = [
+            '⚑ گزارش معنی اشتباه (اپ 33Bayan)',
+            `کلمه: ${item.word}  ·  معنی ${item.index + 1}`,
+            item.fa ? `فارسی: ${item.fa}` : null,
+            item.de ? `آلمانی: ${item.de}` : null,
+            body.note ? `توضیح: ${String(body.note).slice(0, 300)}` : null,
+            `تعداد گزارش: ${item.count}`,
+          ].filter(Boolean);
+          await sendMessage(adminId, lines.join('\n')).catch(() => null);
+        }
+      }
+      send(res, 200, { ok: true, count: item.count });
+      return;
+    }
+
+    if (action === 'reports' || action === 'report.status') {
+      const want = process.env.REVIEW_TOKEN || process.env.TRANSLATE_TOKEN;
+      const got = req.headers['x-review-token'] || req.query?.token || body.token;
+      if (!want || got !== want) { send(res, 401, { ok: false, error: 'unauthorized' }); return; }
+      if (action === 'reports') {
+        const status = ['new', 'fixed', 'ignored'].includes(req.query?.status) ? req.query.status : undefined;
+        send(res, 200, { ok: true, reports: await listReports({ status }) });
+        return;
+      }
+      const status = String(body.status || '');
+      if (!['new', 'fixed', 'ignored'].includes(status)) { send(res, 400, { ok: false, error: 'status' }); return; }
+      const it = await setReportStatus(String(body.key || ''), status);
+      send(res, it ? 200 : 404, { ok: !!it, report: it });
+      return;
     }
 
     if (action === 'health') { send(res, 200, { ok: true, app: true }); return; }
