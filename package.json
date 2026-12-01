@@ -1,1 +1,14 @@
-{"description":"ربات بله — دیکشنری آلمانی به فارسی با جعبه لایتنر (Bale German→Persian dictionary bot with Leitner box)","engines":{"node":">=18"},"license":"MIT","name":"bale-german-dictionary-bot","scripts":{"dev:info":"node -e \"console.log('Serverless project — deploy on Vercel. Local test: npm test')\"","test":"node scripts/test-local.mjs"},"type":"module","version":"1.0.0"}
+{
+  "description": "33Bayan server API — German→Persian dictionary, conjugation, translation, Leitner, TTS (Vercel)",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "name": "bale-german-dictionary-bot",
+  "scripts": {
+    "dev:info": "node -e \"console.log('Serverless project — deploy on Vercel. Local test: npm test')\"",
+    "test": "node scripts/test-local.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
