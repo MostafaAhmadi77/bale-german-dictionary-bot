@@ -32,8 +32,6 @@ import { generateLevelExamples } from '../lib/level-examples.js';
 import { getTatoebaExamples } from '../lib/tatoeba.js';
 import { kv } from '../lib/store.js';
 import { addReport, listReports, setReportStatus } from '../lib/reports.js';
-import { getAdminId } from '../lib/feedback.js';
-import { sendMessage } from '../lib/bale.js';
 
 function send(res, code, obj) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -281,23 +279,9 @@ export default async function handler(req, res) {
     if (action === 'report') {
       const word = String(body.word || '').trim();
       if (!word || word.length > 80) { send(res, 400, { ok: false, error: 'word required' }); return; }
-      const { item, isNew } = await addReport({
+      const { item } = await addReport({
         word, index: body.index, fa: body.fa, de: body.de, note: body.note,
       });
-      if (isNew || body.note) {
-        const adminId = await getAdminId();
-        if (adminId) {
-          const lines = [
-            '⚑ گزارش معنی اشتباه (اپ 33Bayan)',
-            `کلمه: ${item.word}  ·  معنی ${item.index + 1}`,
-            item.fa ? `فارسی: ${item.fa}` : null,
-            item.de ? `آلمانی: ${item.de}` : null,
-            body.note ? `توضیح: ${String(body.note).slice(0, 300)}` : null,
-            `تعداد گزارش: ${item.count}`,
-          ].filter(Boolean);
-          await sendMessage(adminId, lines.join('\n')).catch(() => null);
-        }
-      }
       send(res, 200, { ok: true, count: item.count });
       return;
     }
