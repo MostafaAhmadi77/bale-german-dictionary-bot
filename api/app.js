@@ -19,7 +19,7 @@
 // POST /api/app?action=report.status { token, key, status: new|fixed|ignored }
 // تلفظ از endpoint موجود استفاده می‌کند: /api/tts?t=der+Hund&raw=1
 
-import { lookupGerman, lookupPersian, pluralText, dictCacheKey } from '../lib/dictionary.js';
+import { lookupGerman, lookupPersian, pluralText, dictCacheKey, migrateLegacyEntry } from '../lib/dictionary.js';
 import { getConjugation } from '../lib/conjugation.js';
 import { translateText, detectDirection } from '../lib/translate.js';
 import { addCard, listCards, dueCards, answerCard, removeCard } from '../lib/leitner.js';
@@ -162,7 +162,7 @@ async function buildPayload(entry, withReview = true, fast = false) {
   };
 }
 
-const slimCard = (c) => ({
+const slimCard = (c) => (migrateLegacyEntry(c.entry), {
   id: c.id,
   word: c.word,
   box: c.box,

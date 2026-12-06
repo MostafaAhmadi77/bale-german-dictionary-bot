@@ -1,11 +1,11 @@
-// تست منبع فارسی (v13):  node scripts/test-faSrc.mjs
+// تست منبع فارسی (v13):  node scripts/test-fa-source.mjs
 // ۱) پارس آفلاین نمونه‌ی ذخیره‌شده‌ی außer (اگر /workspace/work/bam.html یا FASRC_SAMPLE موجود باشد)
-// ۲) واکشی زنده‌ی fa-source برای ۷ کلمه + کلمه‌ی ناموجود + تایم‌اوت
+// ۲) واکشی زنده‌ی برای ۷ کلمه + کلمه‌ی ناموجود + تایم‌اوت
 // ۳) lookupGerman زنده: persian از منبع فارسی، faSource=faSrc، Gemini صدا زده نمی‌شود (fetch شمرده می‌شود)
 // ۴) منبع فارسی در دسترس نیست (mock 503) → مسیر قبلی Duden+Gemini(mock) بدون خطا
 
 import fs from 'node:fs';
-import { fetchFaSrc, parseFaSrc, rektionFromFaSrc } from '../lib/faSrc.js';
+import { FA_HOST, fetchFaSrc, parseFaSrc, rektionFromFaSrc } from '../lib/fa-source.js';
 import { kv } from '../lib/store.js';
 
 const WORDS = ['außer', 'Hund', 'Bank', 'laufen', 'Schloss', 'umfahren', 'schön'];
@@ -66,7 +66,7 @@ globalThis.fetch = async (url, opts) => {
     const out = { primary: 'معنی جمینای', en: 'mock', entries };
     return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(out) }] } }] }), { status: 200 });
   }
-  if (faSrcDown && u.includes('fa-source')) return new Response('down', { status: 503 });
+  if (faSrcDown && u.includes(FA_HOST)) return new Response('down', { status: 503 });
   return realFetch(url, opts);
 };
 process.env.GEMINI_API_KEY = process.env.GEMINI_API_KEY || 'fake-key-for-mock';

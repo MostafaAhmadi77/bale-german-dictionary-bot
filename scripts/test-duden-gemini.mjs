@@ -8,6 +8,7 @@
 import { fetchDuden } from '../lib/duden.js';
 import { validateSenseJson } from '../lib/sense-translate.js';
 import { kv } from '../lib/store.js';
+import { FA_HOST } from '../lib/fa-source.js';
 
 const WORDS = ['außer', 'Hund', 'Bank', 'laufen', 'schön', 'umfahren', 'Schloss'];
 const liveGemini = process.argv.includes('--live-gemini');
@@ -48,9 +49,9 @@ function mockGemini(body) {
 }
 // v13: منبع فارسی اولویت اول معنی فارسی است و وقتی کلمه را پوشش دهد Gemini صدا زده نمی‌شود.
 // این اسکریپت مسیرِ پشتیبانِ Duden+Gemini را تست می‌کند، پس منبع فارسی اینجا «در دسترس نیست» (503).
-// مسیر منبع فارسی: scripts/test-faSrc.mjs
+// مسیر منبع فارسی: scripts/test-fa-source.mjs
 globalThis.fetch = async (url, opts) => {
-  if (String(url).includes('fa-source')) return new Response('blocked in this test', { status: 503 });
+  if (String(url).includes(FA_HOST)) return new Response('blocked in this test', { status: 503 });
   return realFetch(url, opts);
 };
 const noFaSrcFetch = globalThis.fetch;

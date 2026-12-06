@@ -8,7 +8,7 @@
   "scripts": {
     "dev:info": "node -e \"console.log('Serverless project — deploy on Vercel. Local test: npm test')\"",
     "test": "node scripts/test-local.mjs",
-    "test:faSrc": "node scripts/test-faSrc.mjs",
+    "test:faSrc": "node scripts/test-fa-source.mjs",
     "test:duden": "node scripts/test-duden-gemini.mjs"
   },
   "type": "module",
