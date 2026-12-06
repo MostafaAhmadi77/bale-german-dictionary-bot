@@ -19,7 +19,7 @@
 // POST /api/app?action=report.status { token, key, status: new|fixed|ignored }
 // تلفظ از endpoint موجود استفاده می‌کند: /api/tts?t=der+Hund&raw=1
 
-import { lookupGerman, lookupPersian, pluralText } from '../lib/dictionary.js';
+import { lookupGerman, lookupPersian, pluralText, dictCacheKey } from '../lib/dictionary.js';
 import { getConjugation } from '../lib/conjugation.js';
 import { translateText, detectDirection } from '../lib/translate.js';
 import { addCard, listCards, dueCards, answerCard, removeCard } from '../lib/leitner.js';
@@ -96,7 +96,7 @@ async function buildPayload(entry, withReview = true, fast = false) {
         if (out === null) imageUrl = null;
         else if (out !== img) imageUrl = (!wordTypeOf(entry) || wordTypeOf(entry) === 'Substantiv') ? generatedUrlFor(entry) : null;
         if (entry.aiReviewed) {
-          await kv.setJSON(`dict:v11:${entry.word}`, entry).catch(() => {});
+          await kv.setJSON(dictCacheKey(entry.word), entry, 30 * 24 * 3600).catch(() => {});
         }
       }
     }
@@ -148,6 +148,15 @@ async function buildPayload(entry, withReview = true, fast = false) {
     dwdsExamples: entry.dwds?.examples || [],
     tatoebaExamples: getTatoebaExamples(entry.word),
     collocations: entry.dwds?.collocations || [],
+    // v12/v13 (فیلدهای جدید، غیرشکننده): معنی‌به‌معنی با فارسی، Rektion و منبع
+    senses: Array.isArray(entry.senses) ? entry.senses : [],
+    rektion: entry.rektion || null,
+    source: entry.source || null,
+    meaningSource: entry.meaningSource || null,
+    faSource: entry.faSource || null,
+    duden: entry.duden || null,
+    // v13: معانی فارسیِ منبع فارسی (معادل‌ها، مثال‌های آلمانی/فارسی، یادداشت کاربرد، مترادف/متضاد)
+    faSrc: entry.faSrc || null,
     imageUrl,
     speak: `${entry.article ? entry.article + ' ' : ''}${entry.word}`,
   };
