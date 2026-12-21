@@ -1,3 +1,7 @@
+
+const __of = globalThis.fetch;
+let __log = null;
+globalThis.fetch = async (u, o) => { const t = Date.now(); try { const r = await __of(u, o); __log?.push([Date.now() - t, r.status, String(u).slice(0, 120)]); return r; } catch (e) { __log?.push([Date.now() - t, 'ERR ' + e.message, String(u).slice(0, 120)]); throw e; } };
 // API اپ موبایل (React Native / Expo) — از همان مغز ربات بله استفاده می‌کند:
 // دیکشنری (ویکی‌واژه + DWDS)، بازبینی AI، ترجمه‌ی متن و جعبه‌ی لایتنر.
 // کاربر اپ با uid (شناسه‌ی تصادفیِ روی دستگاه) شناخته می‌شود؛ کارت‌هایش جدا از بله
@@ -189,6 +193,7 @@ async function readBody(req) {
 }
 
 export default async function handler(req, res) {
+  if (req.query?.debug === '1') { __log = []; const t0 = Date.now(); const { lookupGerman } = await import('../lib/dictionary.js'); const e = await lookupGerman(req.query.q, { fast: true, noCache: true }); res.setHeader('content-type','application/json'); res.end(JSON.stringify({ total: Date.now() - t0, persian: e.persian, log: __log })); __log = null; return; }
   if (req.method === 'OPTIONS') { send(res, 204, {}); return; }
   const action = String(req.query?.action || '');
   const body = await readBody(req);
