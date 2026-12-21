@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   const tok = process.env.TRANSLATE_TOKEN;
   if (!tok || req.headers['x-translate-token'] !== tok) return res.status(401).json({ error: 'unauthorized' });
   if (req.method !== 'POST') return res.status(405).end();
-  const key = process.env.GEMINI_API_KEY;
+  const key = null /* Gemini removed (Dec 2026) */;
   if (!key) return res.status(500).json({ error: 'no key' });
   const lines = req.body?.lines;
   if (!Array.isArray(lines) || !lines.length) return res.status(400).json({ error: 'lines required' });
