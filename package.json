@@ -9,7 +9,8 @@
     "dev:info": "node -e \"console.log('Serverless project — deploy on Vercel. Local test: npm test')\"",
     "test": "node scripts/test-local.mjs",
     "test:faSrc": "node scripts/test-fa-source.mjs",
-    "test:duden": "node scripts/test-duden-gemini.mjs"
+    "test:duden": "node scripts/test-duden-gemini.mjs",
+    "start": "node server.js"
   },
   "type": "module",
   "version": "1.0.0"
